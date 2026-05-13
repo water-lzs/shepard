@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Shepard & Metzler (1971) 心理旋转实验在线复现 — 认知心理学经典范式，支持平面/深度旋转对比分析" />
+  <meta name="keywords" content="心理旋转, mental rotation, Shepard, 认知心理学, 实验范式" />
+  <meta property="og:title" content="心理旋转实验 | Mental Rotation" />
+  <meta property="og:description" content="Shepard & Metzler (1971) 认知心理学经典范式的在线复现" />
+  <meta property="og:type" content="website" />
+  <title>心理旋转实验 | Shepard 1971 认知心理学复现</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:#0a0a0f; --panel:#13131c; --border:#1e1e30;
+      --accent:#7c3aed; --accent2:#06b6d4; --highlight:#f472b6;
+      --text:#e2e8f0; --muted:#64748b; --green:#10b981;
+      --red:#ef4444; --yellow:#fbbf24; --blue:#38bdf8; --purple:#a78bfa;
+    }
+    body {
+      font-family:'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+      background:var(--bg); color:var(--text);
+      min-height:100vh; display:flex; flex-direction:column;
+      align-items:center; padding:20px 16px 48px;
+    }
+    .header { text-align:center; margin-bottom:22px; }
+    .header h1 { font-size:1.75rem; font-weight:700; letter-spacing:1px; }
+    .header h1 span { color:var(--accent2); }
+    .header p { margin-top:6px; color:var(--muted); font-size:.88rem; }
+    .card {
+      background:var(--panel); border:1px solid var(--border);
+      border-radius:10px; padding:32px 36px;
+      width:100%; max-width:860px; box-shadow:0 8px 40px rgba(0,0,0,.6);
+    }
+    .screen { display:none; }
+    .screen.active { display:block; }
+    #screen-intro h2 { font-size:1.4rem; margin-bottom:16px; color:var(--accent2); }
+    .intro-section { margin-bottom:22px; }
+    .intro-section h3 { font-size:.98rem; color:var(--purple); margin-bottom:8px; }
+    .intro-section p,.intro-section li { color:var(--muted); font-size:.9rem; line-height:1.75; }
+    .intro-section ul { padding-left:20px; }
+    .group-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin:14px 0 20px; }
+    .group-card { background:#090910; border:1px solid var(--border); border-radius:10px; padding:14px 12px; text-align:center; }
+    .group-card.plane { border-color:rgba(56,189,248,.3); }
+    .group-card.plane h4 { color:var(--blue); }
+    .group-card.depth { border-color:rgba(244,114,182,.3); }
+    .group-card.depth h4 { color:var(--highlight); }
+    .group-card.mixed { border-color:rgba(167,139,250,.3); }
+    .group-card.mixed h4 { color:var(--purple); }
+    .group-card h4 { font-size:.88rem; margin-bottom:5px; }
+    .group-card p { font-size:.73rem; color:var(--muted); line-height:1.55; }
+    .rotation-type-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:14px 0 20px; }
+    .type-card { background:#090910; border:1px solid var(--border); border-radius:10px; padding:14px; text-align:center; }
+    .type-card.plane { border-color:rgba(56,189,248,.3); }
+    .type-card.plane h4 { color:var(--blue); }
+    .type-card.depth { border-color:rgba(244,114,182,.3); }
+    .type-card.depth h4 { color:var(--highlight); }
+    .type-card h4 { font-size:.88rem; margin-bottom:4px; }
+    .type-card p { font-size:.76rem; color:var(--muted); line-height:1.55; }
+    .stim-showcase { display:flex; gap:16px; justify-content:center; flex-wrap:wrap; margin:14px 0 20px; }
+    .stim-box { background:#090910; border:1px solid var(--border); border-radius:8px; padding:12px; text-align:center; }
+    .stim-box canvas { display:block; margin:0 auto; }
+    .stim-box .label { margin-top:6px; font-size:.75rem; color:var(--muted); display:flex; justify-content:space-between; }
+    .rot-tag { display:inline-block; padding:1px 7px; border-radius:4px; font-size:.7rem; font-weight:600; }
+    .rot-tag.plane { background:rgba(56,189,248,.15); color:var(--blue); }
+    .rot-tag.depth { background:rgba(244,114,182,.15); color:var(--highlight); }
+    .btn { display:inline-block; padding:11px 32px; border-radius:8px; border:none; font-size:1rem; font-weight:600; cursor:pointer; transition:all .18s; }
+    .btn-primary { background:var(--accent2); color:#000; font-weight:700; }
+    .btn-primary:hover { background:#22d3ee; }
+    .btn-success { background:var(--green); color:#000; }
+    .btn-success:hover { background:#34d399; }
+    .btn-secondary { background:transparent; color:var(--muted); border:1px solid var(--border); }
+    .btn-secondary:hover { color:var(--text); border-color:var(--text); }
+    /* 组别页 */
+    #screen-group h2 { font-size:1.4rem; margin-bottom:10px; color:var(--accent2); text-align:center; }
+    .group-assign-box { background:#090910; border:2px solid; border-radius:12px; padding:24px 32px; text-align:center; margin:0 auto 20px; max-width:440px; }
+    .group-assign-box.plane-box { border-color:rgba(56,189,248,.5); }
+    .group-assign-box.depth-box { border-color:rgba(244,114,182,.5); }
+    .group-assign-box.mixed-box { border-color:rgba(167,139,250,.5); }
+    .group-assign-box h3 { font-size:1.1rem; margin-bottom:6px; }
+    .group-assign-box.plane-box h3 { color:var(--blue); }
+    .group-assign-box.depth-box h3 { color:var(--highlight); }
+    .group-assign-box.mixed-box h3 { color:var(--purple); }
+    .group-assign-box p { font-size:.85rem; color:var(--muted); line-height:1.7; }
+    /* 实验页 */
+    #screen-exp h2 { text-align:center; font-size:1.15rem; margin-bottom:8px; color:var(--purple); }
+    .progress-bar-wrap { background:var(--bg); border-radius:4px; height:5px; margin:0 0 18px; overflow:hidden; }
+    .progress-bar { height:100%; background:linear-gradient(90deg,var(--accent2),var(--purple)); border-radius:4px; transition:width .3s; }
+    .status-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; font-size:.82rem; color:var(--muted); }
+    .status-row .badge { padding:3px 12px; border-radius:20px; font-weight:600; }
+    .status-row .badge.plane-badge { background:rgba(56,189,248,.12); color:var(--blue); border:1px solid rgba(56,189,248,.3); }
+    .status-row .badge.depth-badge { background:rgba(244,114,182,.12); color:var(--highlight); border:1px solid rgba(244,114,182,.3); }
+    .status-row .badge.mixed-badge { background:rgba(167,139,250,.12); color:var(--purple); border:1px solid rgba(167,139,250,.3); }
+    .status-row .badge.practice-badge { background:rgba(16,185,129,.12); color:var(--green); border:1px solid rgba(16,185,129,.3); }
+    .objects-area { display:flex; gap:28px; justify-content:center; align-items:center; margin:10px 0 20px; flex-wrap:wrap; }
+    .obj-label { font-size:.75rem; color:var(--muted); text-align:center; margin-bottom:6px; }
+    #obj-a-wrap,#obj-b-wrap { background:#090910; border:2px solid var(--border); border-radius:12px; padding:16px 20px; transition:border-color .2s; }
+    #obj-a-wrap { border-color:rgba(124,58,237,.35); }
+    #obj-b-wrap { border-color:rgba(6,182,212,.35); }
+    .vs-divider { font-size:2rem; color:var(--muted); font-weight:900; text-shadow:0 0 12px rgba(255,255,255,.1); }
+    .response-area { display:flex; gap:18px; justify-content:center; margin-top:8px; }
+    .resp-btn {
+      padding:14px 40px; border-radius:10px; border:2px solid;
+      font-size:1rem; font-weight:700; cursor:pointer; transition:all .15s;
+      min-width:140px; background:transparent;
+    }
+    .resp-btn:disabled {
+      opacity:.25; cursor:not-allowed; transform:none !important;
+    }
+    #btn-same { border-color:var(--green); color:var(--green); }
+    #btn-same:hover:not(:disabled) { background:rgba(16,185,129,.15); transform:scale(1.03); }
+    #btn-diff { border-color:var(--red); color:var(--red); }
+    #btn-diff:hover:not(:disabled) { background:rgba(239,68,68,.15); transform:scale(1.03); }
+    .key-hint { text-align:center; margin-top:10px; font-size:.78rem; color:var(--muted); }
+    .key-hint kbd { background:#1a1a2a; border:1px solid #2d2d44; border-radius:4px; padding:2px 7px; font-family:monospace; }
+    /* 结果页 */
+    #screen-result h2 { text-align:center; font-size:1.45rem; margin-bottom:6px; }
+    #screen-result .subtitle { text-align:center; color:var(--muted); font-size:.88rem; margin-bottom:24px; }
+    .chart-wrap { margin:0 auto 24px; max-width:780px; }
+    canvas { width:100% !important; }
+    .stats-row { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-bottom:22px; }
+    .stat-card { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:14px 22px; text-align:center; min-width:120px; }
+    .stat-card .val { font-size:1.8rem; font-weight:800; }
+    .stat-card .lbl { font-size:.75rem; color:var(--muted); margin-top:5px; }
+    .group-info-box { background:rgba(167,139,250,.06); border:1px solid rgba(167,139,250,.25); border-radius:10px; padding:14px 22px; text-align:left; margin-bottom:20px; font-size:.9rem; line-height:1.8; }
+    .group-info-box h4 { color:var(--purple); margin-bottom:8px; }
+    .group-info-box .tag { display:inline-block; border-radius:4px; padding:1px 8px; font-size:.78rem; margin-right:6px; }
+    .group-info-box .tag.plane { background:rgba(56,189,248,.15); color:var(--blue); }
+    .group-info-box .tag.depth { background:rgba(244,114,182,.15); color:var(--highlight); }
+    .group-info-box .tag.mixed { background:rgba(167,139,250,.15); color:var(--purple); }
+    .reg-box { background:rgba(6,182,212,.06); border:1px solid rgba(6,182,212,.25); border-radius:10px; padding:16px 22px; text-align:left; margin-bottom:22px; font-size:.9rem; line-height:1.8; }
+    .reg-box h4 { color:var(--accent2); margin-bottom:10px; }
+    .reg-item { margin-bottom:6px; }
+    .reg-item .tag { display:inline-block; background:rgba(6,182,212,.15); color:var(--accent2); border-radius:4px; padding:1px 8px; font-size:.78rem; margin-right:6px; }
+    .depth-compare-box { background:rgba(244,114,182,.06); border:1px solid rgba(244,114,182,.25); border-radius:10px; padding:16px 22px; text-align:left; margin-bottom:22px; font-size:.9rem; line-height:1.8; }
+    .depth-compare-box h4 { color:var(--highlight); margin-bottom:10px; }
+    .result-btns { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+    .feedback-overlay { position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); font-size:2.4rem; font-weight:900; pointer-events:none; z-index:99; animation:fbUp .6s ease forwards; display:none; }
+    .feedback-overlay.correct { color:var(--green); }
+    .feedback-overlay.wrong { color:var(--red); }
+    @keyframes fbUp { 0%{opacity:1;transform:translate(-50%,-50%);} 100%{opacity:0;transform:translate(-50%,-140%);} }
+  </style>
+</head>
+<body>
+<div class="header">
+  <h1>心理旋转 <span>Mental Rotation</span></h1>
+  <p>Shepard & Metzler, 1971 · 认知心理学经典范式</p>
+</div>
+
+<!-- 介绍页 -->
+<div class="card screen active" id="screen-intro">
+  <div class="intro-section">
+    <h3>📋 实验设计（被试间设计）</h3>
+    <div class="group-grid">
+      <div class="group-card plane"><h4>🔵 平面组</h4><p>只看平面旋转试次<br>仅涉及二维旋转<br>56 试次</p></div>
+      <div class="group-card depth"><h4>🟣 深度组</h4><p>只看深度旋转试次<br>涉及三维旋转<br>56 试次</p></div>
+      <div class="group-card mixed"><h4>🟪 混合组</h4><p>同时看两种旋转<br>平面 + 深度混合<br>56 试次（各50%）</p></div>
+    </div>
+  </div>
+  <div class="intro-section">
+    <h3>🔄 两种旋转类型</h3>
+    <div class="rotation-type-grid">
+      <div class="type-card plane"><h4>平面旋转 <span class="rot-tag plane">平面</span></h4><p>物体在屏幕平面内旋转（仅绕垂直轴）<br>视觉变化较小</p></div>
+      <div class="type-card depth"><h4>深度旋转 <span class="rot-tag depth">深度</span></h4><p>物体向屏幕内外翻转（绕水平轴+垂直轴）<br>产生真正的三维变化</p></div>
+    </div>
+  </div>
+  <div class="intro-section">
+    <h3>🎯 刺激示例（同侧视角）</h3>
+    <div class="stim-showcase">
+      <div class="stim-box"><canvas id="c-demo-1" width="180" height="150"></canvas><div class="label"><span class="rot-tag plane">平面</span><span>0° vs 60°</span></div></div>
+      <div class="stim-box"><canvas id="c-demo-2" width="180" height="150"></canvas><div class="label"><span class="rot-tag depth">深度</span><span>0° vs 60°</span></div></div>
+      <div class="stim-box"><canvas id="c-demo-3" width="180" height="150"></canvas><div class="label"><span class="rot-tag plane">平面</span><span>0° vs 120°</span></div></div>
+      <div class="stim-box"><canvas id="c-demo-4" width="180" height="150"></canvas><div class="label"><span class="rot-tag depth">深度</span><span>0° vs 120°</span></div></div>
+    </div>
+    <p style="text-align:center;color:var(--muted);font-size:.82rem">同侧视角：每个立方体的正面、顶面、右侧面均可见</p>
+  </div>
+  <div class="intro-section">
+    <h3>⌨️ 操作说明</h3>
+    <ul>
+      <li>仔细观察左右两个物体，判断它们是<strong>同一个物体（同类）</strong>还是<strong>镜像（不同）</strong></li>
+      <li>同类（可通过旋转重合）→ <kbd style="background:#1a1a2a;border:1px solid #2d2d44;border-radius:3px;padding:1px 6px;font-family:monospace;color:var(--green)">F</kbd></li>
+      <li>镜像（不能通过旋转重合）→ <kbd style="background:#1a1a2a;border:1px solid #2d2d44;border-radius:3px;padding:1px 6px;font-family:monospace;color:var(--red)">J</kbd></li>
+    </ul>
+  </div>
+  <div style="text-align:center;margin-top:8px">
+    <button class="btn btn-primary" id="btn-start" style="padding:13px 52px;font-size:1.05rem">开始实验（随机分配组别）</button>
+  </div>
+</div>
+
+<!-- 组别分配页 -->
+<div class="card screen" id="screen-group">
+  <h2>🎲 随机分配完成</h2>
+  <div class="group-assign-box" id="group-box">
+    <h3 id="group-name">加载中...</h3>
+    <p id="group-desc">正在加载组别信息...</p>
+  </div>
+  <p style="text-align:center;color:var(--muted);font-size:.85rem;line-height:1.7;margin-bottom:20px">您的数据将仅包含该组别的旋转类型试次，便于后期独立分析。</p>
+  <div style="text-align:center"><button class="btn btn-primary" id="btn-confirm-group" style="padding:13px 52px;font-size:1.05rem">确认并继续</button></div>
+</div>
+
+<!-- 实验页 -->
+<div class="card screen" id="screen-exp">
+  <h2 id="exp-title">心理旋转实验</h2>
+  <div class="progress-bar-wrap"><div class="progress-bar" id="exp-progress"></div></div>
+  <div class="status-row">
+    <span id="exp-count">第 1 / 56 试次</span>
+    <span class="badge" id="exp-badge">开始</span>
+    <span id="exp-score"></span>
+  </div>
+  <div class="objects-area">
+    <div>
+      <div class="obj-label" style="color:var(--accent)">← 图形 A</div>
+      <div id="obj-a-wrap"><canvas id="obj-a" width="220" height="185"></canvas></div>
+    </div>
+    <div class="vs-divider">VS</div>
+    <div>
+      <div class="obj-label" style="color:var(--accent2)">图形 B →</div>
+      <div id="obj-b-wrap"><canvas id="obj-b" width="220" height="185"></canvas></div>
+    </div>
+  </div>
+  <div class="response-area">
+    <button class="resp-btn" id="btn-same">✓ 同类<br><span style="font-size:.7rem;font-weight:400">可旋转重合</span></button>
+    <button class="resp-btn" id="btn-diff">✗ 镜像<br><span style="font-size:.7rem;font-weight:400">不能重合</span></button>
+  </div>
+  <div class="key-hint"><kbd>F</kbd> 同类（可旋转重合）&nbsp;|&nbsp; <kbd>J</kbd> 镜像（不能重合）</div>
+</div>
+
+<!-- 结果页 -->
+<div class="card screen" id="screen-result">
+  <h2>实验完成 🧠</h2>
+  <p class="subtitle" id="result-subtitle">Shepard 心理旋转实验结果</p>
+  <div class="group-info-box" id="group-info-box"><h4>📋 被试组别信息</h4><div id="group-info-content"></div></div>
+  <div class="chart-wrap"><canvas id="chart-canvas" height="340"></canvas></div>
+  <div class="stats-row" id="stats-row"></div>
+  <div class="reg-box" id="reg-box"><h4>📈 回归分析</h4><div id="reg-content"></div></div>
+  <div class="depth-compare-box" id="depth-compare-box"><h4>🔄 深度 vs 平面 对比分析</h4><div id="depth-content"></div></div>
+  <div class="result-btns">
+    <button class="btn btn-success" id="btn-download">⬇ 导出数据 CSV</button>
+    <button class="btn btn-secondary" id="btn-restart">重新实验</button>
+  </div>
+</div>
+
+<div class="feedback-overlay" id="feedback-overlay"></div>
+
+<script>
+/* ====================================================
+   Shepard (1971) Mental Rotation — 严格复现
+   10立方体手臂结构 + 三面可见线框图
+   被试间设计：平面组 / 深度组 / 混合组
+==================================================== */
+
+const CFG = {
+  ANGLES:[0,30,60,90,120,150,180],
+  REPS:4,
+  PRACTICE_TRIALS:8,
+};
+CFG.MAX_TRIALS_PER_TYPE = CFG.ANGLES.length * 2 * CFG.REPS; // 56
+CFG.MIXED_EACH_TYPE    = CFG.ANGLES.length * 2 * 2;          // 28
+
+let state = {
+  phase:'intro', subjectGroup:null,
+  trials:[], trialIdx:0, allData:[], practiceData:[],
+  correctCount:0, totalCount:0, isPractice:false,
+  timers:[], canRespond:false, responded:false, rt_start:0, startTime:null,
+};
+
+const $ = id => document.getElementById(id);
+
+function showScreen(name){
+  document.querySelectorAll('.card').forEach(c=>c.classList.remove('active'));
+  $('screen-'+name).classList.add('active');
+  state.phase=name;
+}
+
+/* ====================================================
+   3D 几何引擎
+==================================================== */
+const CUBE_SIZE = 1;
+const SCALE     = 13;
+
+// 立方体6个面（使用 verts 数组）
+const FACE_DEFS = [
+  {verts:[0,1,2,3], nx:0,ny:0,nz:-1, label:'back'},
+  {verts:[4,5,6,7], nx:0,ny:0,nz: 1, label:'front'},
+  {verts:[0,3,7,4], nx:-1,ny:0,nz:0, label:'left'},
+  {verts:[1,2,6,5], nx:1,ny:0,nz:0, label:'right'},
+  {verts:[0,1,5,4], nx:0,ny:-1,nz:0, label:'top'},
+  {verts:[3,2,6,7], nx:0,ny:1,nz:0, label:'bottom'},
+];
+
+// 立方体12条边
+const EDGE_DEFS = [
+  [0,1],[1,2],[2,3],[3,0],
+  [4,5],[5,6],[6,7],[7,4],
+  [0,4],[1,5],[2,6],[3,7]
+];
+
+// 顶点模板（局部坐标）
+const VERT_TEMPLATE = [
+  {x:-.5,y:-.5,z:-.5},{x:.5,y:-.5,z:-.5},{x:.5,y:.5,z:-.5},{x:-.5,y:.5,z:-.5},
+  {x:-.5,y:-.5,z: .5},{x:.5,y:-.5,z: .5},{x:.5,y:.5,z: .5},{x:-.5,y:.5,z: .5},
+];
+
+/* 旋转变换 */
+function rotateY(p, a){
+  const r=a*Math.PI/180, c=Math.cos(r), s=Math.sin(r);
+  return {x:p.x*c+p.z*s, y:p.y, z:-p.x*s+p.z*c};
+}
+function rotateX(p, a){
+  const r=a*Math.PI/180, c=Math.cos(r), s=Math.sin(r);
+  return {x:p.x, y:p.y*c-p.z*s, z:p.y*s+p.z*c};
+}
+function project(p, cx, cy){
+  const perspFactor = 1 + p.z * 0.08;
+  return {x: cx + p.x * SCALE * perspFactor, y: cy - p.y * SCALE * perspFactor, z: p.z};
+}
+
+/* 手臂结构（10立方体非对称手臂） */
+function generateArmPositions(){
+  const pos = [
+    [0,0,0],[1,0,0],[2,0,0],
+    [2,0,1],[2,1,1],[2,2,1],
+    [3,2,1],[4,2,1],[4,3,1],[5,2,1],
+  ];
+  // 镜像臂：翻转x坐标（手性反转）
+  const posMirror = pos.map(([x,y,z]) => [-x, y, z]);
+  return { pos, posMirror };
+}
+
+let armData = generateArmPositions();
+
+/* ====================================================
+   绘制手臂图形
+   canvasId : canvas元素ID
+   rx       : X轴旋转角度（深度旋转时有效，平面旋转传0）
+   ry       : Y轴旋转角度
+   mirror   : false=主臂，true=镜像臂
+   rotType  : 'plane' 或 'depth'
+==================================================== */
+function drawArm(canvasId, rx, ry, mirror, rotType){
+  const canvas = $(canvasId);
+  if(!canvas){ console.error('Canvas not found:', canvasId); return; }
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const cx = W / 2, cy = H / 2;
+
+  // 清空画布
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#090910';
+  ctx.fillRect(0, 0, W, H);
+
+  // 选取手臂坐标
+  const pos = mirror ? armData.posMirror : armData.pos;
+
+  // 收集所有立方体的顶点和面
+  const allVerts = [];
+  const allFaces = [];
+  let vi = 0; // 全局顶点索引
+
+  pos.forEach(function([bx, by, bz]){
+    // 局部顶点偏移到全局位置
+    VERT_TEMPLATE.forEach(function(v){
+      allVerts.push({x: v.x + bx, y: v.y + by, z: v.z + bz});
+    });
+
+    // 边（记录全局索引对）
+    EDGE_DEFS.forEach(function([a, b]){
+      // 边数据在后面处理
+    });
+
+    // 面（使用 verts 属性，与 FACE_DEFS 一致）
+    FACE_DEFS.forEach(function(f){
+      // 修复：使用 f.verts 而非 f.v（之前的BUG）
+      allFaces.push({
+        verts: f.verts.map(function(i){ return vi + i; }),
+        nx: f.nx, ny: f.ny, nz: f.nz
+      });
+    });
+
+    vi += 8;
+  });
+
+  // 记录所有边
+  const allEdges = [];
+  let ei = 0;
+  pos.forEach(function(){
+    EDGE_DEFS.forEach(function([a, b]){
+      allEdges.push([ei + a, ei + b]);
+    });
+    ei += 8;
+  });
+
+  // 变换参数
+  var baseRX = rotType === 'depth' ? rx : 0;
+
+  // 变换所有顶点
+  var transformed = allVerts.map(function(p){
+    var r = rotateX({x:p.x, y:p.y, z:p.z}, baseRX);
+    r = rotateY(r, ry);
+    return project(r, cx, cy);
+  });
+
+  // 计算每个面的属性
+  var faceData = allFaces.map(function(f){
+    // 顶点的平均 z 值（用于深度排序）
+    var zSum = 0;
+    f.verts.forEach(function(vIdx){
+      var r = rotateX({x:allVerts[vIdx].x, y:allVerts[vIdx].y, z:allVerts[vIdx].z}, baseRX);
+      r = rotateY(r, ry);
+      zSum += r.z;
+    });
+    var avgZ = zSum / f.verts.length;
+
+    // 法线旋转变换
+    var nx = f.nx, ny = f.ny, nz = f.nz;
+    if(rotType === 'depth'){
+      var rn = rotateX({x:nx, y:ny, z:nz}, baseRX);
+      nx = rn.x; ny = rn.y; nz = rn.z;
+    }
+    var rv = rotateY({x:nx, y:ny, z:nz}, ry);
+
+    // facing < 0 表示面向观察者
+    var facing = -rv.z;
+
+    return {
+      verts: f.verts,
+      nx: nx, ny: ny, nz: nz,
+      rv: rv,
+      avgZ: avgZ,
+      facing: facing
+    };
+  });
+
+  // 按深度降序排序（远的先画）
+  var sortedFaceIdx = faceData
+    .map(function(d, i){ return {i:i, avgZ:d.avgZ, facing:d.facing, d:d}; })
+    .sort(function(a, b){ return b.avgZ - a.avgZ; })
+    .filter(function(x){ return x.facing < 0; }) // 只画面向观察者的面
+    .map(function(x){ return x.i; });
+
+  // 灰度颜色
+  var GRAY = {top:230, front:150, right:80, dim:45, back:120};
+
+  // 绘制面（从远到近）
+  sortedFaceIdx.forEach(function(fi){
+    var fd = faceData[fi];
+    var rv = fd.rv;
+
+    // 填充颜色：先判前后（用变换后面法线的z），再判上下左右
+    var fill;
+    if(rv.z > 0.3){
+      // 前面
+      if(rv.y < -0.4){
+        fill = 'rgb(' + GRAY.top + ',' + GRAY.top + ',' + GRAY.top + ')';
+      } else if(rv.x > 0.4){
+        fill = 'rgb(' + GRAY.right + ',' + GRAY.right + ',' + GRAY.right + ')';
+      } else if(rv.x < -0.4){
+        fill = 'rgb(' + GRAY.dim + ',' + GRAY.dim + ',' + GRAY.dim + ')';
+      } else {
+        fill = 'rgb(' + GRAY.front + ',' + GRAY.front + ',' + GRAY.front + ')';
+      }
+    } else {
+      // 后面
+      if(rv.y < -0.4){
+        fill = 'rgb(' + GRAY.top + ',' + GRAY.top + ',' + GRAY.top + ')';
+      } else if(rv.x > 0.4){
+        fill = 'rgb(' + GRAY.right + ',' + GRAY.right + ',' + GRAY.right + ')';
+      } else if(rv.x < -0.4){
+        fill = 'rgb(' + GRAY.dim + ',' + GRAY.dim + ',' + GRAY.dim + ')';
+      } else {
+        fill = 'rgb(' + GRAY.back + ',' + GRAY.back + ',' + GRAY.back + ')';
+      }
+    }
+
+    // 绘制多边形
+    var pts = fd.verts.map(function(vIdx){ return transformed[vIdx]; });
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for(var k = 1; k < pts.length; k++){ ctx.lineTo(pts[k].x, pts[k].y); }
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+  });
+
+  // 绘制边线（轮廓）
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  ctx.lineWidth = 1.3;
+  ctx.strokeStyle = '#c0c8d8';
+
+  allEdges.forEach(function([a, b]){
+    var p1 = transformed[a];
+    var p2 = transformed[b];
+    ctx.beginPath();
+    ctx.moveTo(p1.x, p1.y);
+    ctx.lineTo(p2.x, p2.y);
+    ctx.stroke();
+  });
+
+  // 顶点圆点
+  ctx.fillStyle = '#d8dde8';
+  transformed.forEach(function(p){
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+  });
+}
+
+/* ====================================================
+   组别信息
+==================================================== */
+const GROUP_INFO = {
+  plane: {name:'🔵 平面组', desc:'您将只完成<strong>平面旋转</strong>试次（共56个）。', colorClass:'plane-box', rotTypes:['plane'], trialCount:CFG.MAX_TRIALS_PER_TYPE},
+  depth: {name:'🟣 深度组', desc:'您将只完成<strong>深度旋转</strong>试次（共56个）。', colorClass:'depth-box', rotTypes:['depth'], trialCount:CFG.MAX_TRIALS_PER_TYPE},
+  mixed: {name:'🟪 混合组', desc:'您将完成<strong>平面+深度混合</strong>试次（共56个，各占50%）。', colorClass:'mixed-box', rotTypes:['plane','depth'], trialCount:CFG.MIXED_EACH_TYPE * 2},
+};
+
+/* ====================================================
+   构建试次列表
+==================================================== */
+function buildTrialList(isPractice){
+  var allowedRots = isPractice
+    ? ['plane','depth']
+    : GROUP_INFO[state.subjectGroup].rotTypes;
+
+  if(isPractice){
+    var list = [];
+    [0, 90].forEach(function(ang){
+      ['plane','depth'].forEach(function(rt){
+        list.push({angle:ang, condition:'same', mirror:false, rotType:rt});
+        list.push({angle:ang, condition:'different', mirror:true, rotType:rt});
+      });
+    });
+    shuffle(list);
+    return list;
+  }
+
+  var trials = [];
+  var isMixedGroup = state.subjectGroup === 'mixed';
+  var repsPerRotType = isMixedGroup ? 2 : CFG.REPS;
+  allowedRots.forEach(function(rt){
+    CFG.ANGLES.forEach(function(ang){
+      for(var r = 0; r < repsPerRotType; r++){
+        trials.push({angle:ang, condition:'same', mirror:false, rotType:rt});
+        trials.push({angle:ang, condition:'different', mirror:true, rotType:rt});
+      }
+    });
+  });
+  shuffle(trials);
+  return trials;
+}
+
+function shuffle(arr){
+  for(var i = arr.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+  }
+}
+
+/* ====================================================
+   实验逻辑
+==================================================== */
+var currentTrial = null;
+
+function clearTimers(){
+  state.timers.forEach(function(t){ clearTimeout(t); });
+  state.timers = [];
+}
+
+function startExperiment(){
+  var groups = ['plane','depth','mixed'];
+  state.subjectGroup = groups[Math.floor(Math.random() * 3)];
+  state.startTime = new Date().toISOString();
+  var info = GROUP_INFO[state.subjectGroup];
+  var box = $('group-box');
+  box.className = 'group-assign-box ' + info.colorClass;
+  $('group-name').textContent = info.name;
+  $('group-desc').innerHTML = info.desc;
+  showScreen('group');
+}
+
+function confirmGroup(){
+  state.isPractice = true;
+  state.practiceData = [];
+  state.correctCount = 0;
+  state.totalCount = 0;
+  state.trials = buildTrialList(true);
+  state.trialIdx = 0;
+  state.allData = [];
+  showScreen('exp');
+  runTrial();
+}
+
+function startMainExperiment(){
+  state.isPractice = false;
+  state.correctCount = 0;
+  state.totalCount = 0;
+  state.trials = buildTrialList(false);
+  state.trialIdx = 0;
+  state.allData = [];
+  showScreen('exp');
+  runTrial();
+}
+
+function runTrial(){
+  clearTimers();
+  if(state.trialIdx >= state.trials.length){
+    if(state.isPractice){
+      startMainExperiment();
+    } else {
+      showResults();
+    }
+    return;
+  }
+
+  currentTrial = state.trials[state.trialIdx];
+  state.canRespond = false;
+  state.responded = false;
+
+  var baseAngleA = Math.random() * 360;
+  var angleDiff = currentTrial.angle;
+  var rotType = currentTrial.rotType;
+  var rxA = rotType === 'depth' ? ((baseAngleA % 40) - 20) : 0;
+  var ryA = baseAngleA;
+  var rxB = rxA;
+  var ryB = (ryA + angleDiff) % 360;
+
+  // 绘制两个图形
+  drawArm('obj-a', rxA, ryA, false, rotType);
+  drawArm('obj-b', rxB, ryB, currentTrial.mirror, rotType);
+
+  // 更新界面
+  var total = state.trials.length;
+  var prefix = state.isPractice ? '练习 ' : '';
+  $('exp-count').textContent = prefix + '第 ' + (state.trialIdx + 1) + ' / ' + total + ' 试次';
+  $('exp-progress').style.width = ((state.trialIdx / total) * 100) + '%';
+
+  var badgeEl = $('exp-badge');
+  if(state.isPractice){
+    badgeEl.className = 'badge practice-badge';
+    badgeEl.textContent = '练习';
+  } else {
+    var isPlane = rotType === 'plane';
+    badgeEl.className = 'badge ' + (isPlane ? 'plane-badge' : 'depth-badge');
+    badgeEl.textContent = isPlane ? '平面旋转' : '深度旋转';
+  }
+
+  $('exp-score').innerHTML = prefix + '<span style="color:var(--green)">✓' + state.correctCount + '</span> <span style="color:var(--muted)">/' + state.totalCount + '</span>';
+
+  // 初始禁用按钮
+  $('btn-same').disabled = true;
+  $('btn-diff').disabled = true;
+
+  // 300ms 后启用（给被试时间看图）
+  state.timers.push(setTimeout(function(){
+    state.canRespond = true;
+    $('btn-same').disabled = false;
+    $('btn-diff').disabled = false;
+    state.rt_start = performance.now();
+  }, 300));
+}
+
+function handleResponse(isSame){
+  if(!state.canRespond || state.responded) return;
+  state.responded = true;
+  $('btn-same').disabled = true;
+  $('btn-diff').disabled = true;
+
+  var rt = Math.round(performance.now() - state.rt_start);
+  var correct = (isSame === (currentTrial.condition === 'same'));
+  var record = {
+    trial: state.trialIdx + 1,
+    angle: currentTrial.angle,
+    condition: currentTrial.condition,
+    rotType: currentTrial.rotType,
+    isSame: isSame,
+    correct: correct,
+    rt: rt,
+    isPractice: state.isPractice,
+    subjectGroup: state.subjectGroup,
+    startTime: state.startTime,
+  };
+
+  if(state.isPractice){
+    state.practiceData.push(record);
+  } else {
+    state.allData.push(record);
+  }
+
+  state.totalCount++;
+  if(correct) state.correctCount++;
+
+  showFeedback(correct ? 'correct' : 'wrong');
+
+  state.timers.push(setTimeout(function(){
+    state.trialIdx++;
+    runTrial();
+  }, 600));
+}
+
+function showFeedback(type){
+  var el = $('feedback-overlay');
+  el.className = 'feedback-overlay ' + type;
+  el.textContent = type === 'correct' ? '✓' : '✗';
+  el.style.display = 'block';
+  void el.offsetWidth;
+  el.style.animation = 'none';
+  void el.offsetWidth;
+  el.style.animation = '';
+  state.timers.push(setTimeout(function(){
+    el.style.display = 'none';
+  }, 550));
+}
+
+/* ====================================================
+   线性回归
+==================================================== */
+function linReg(subset){
+  var n = subset.length;
+  if(n < 2) return {slope:0, intercept:0, r2:0};
+  var sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0;
+  subset.forEach(function(d){ sumX += d.angle; sumY += d.rt; sumXY += d.angle * d.rt; sumX2 += d.angle * d.angle; });
+  var slope = (n * sumXY - sumX * sumY) / (n * sumX2 - sumX * sumX) || 0;
+  var intercept = (sumY - slope * sumX) / n;
+  var ssRes = subset.reduce(function(s, d){
+    var h = intercept + slope * d.angle;
+    return s + (d.rt - h) * (d.rt - h);
+  }, 0);
+  var mean = sumY / n;
+  var ssTot = subset.reduce(function(s, d){ return s + (d.rt - mean) * (d.rt - mean); }, 0);
+  var r2 = ssTot > 0 ? 1 - ssRes / ssTot : 0;
+  return {slope: slope, intercept: intercept, r2: r2};
+}
+
+/* ====================================================
+   结果页
+==================================================== */
+function showResults(){
+  var data = state.allData;
+  var group = state.subjectGroup;
+  var isMixed = group === 'mixed';
+
+  var stats = {};
+  var rotTypes = isMixed ? ['plane','depth'] : [group === 'plane' ? 'plane' : 'depth'];
+  rotTypes.forEach(function(rt){
+    CFG.ANGLES.forEach(function(ang){
+      var key = rt + '_' + ang;
+      var sub = data.filter(function(d){ return d.angle === ang && d.rotType === rt; });
+      var corr = sub.filter(function(d){ return d.correct; });
+      var rts = corr.map(function(d){ return d.rt; });
+      stats[key] = {
+        angle: ang,
+        rotType: rt,
+        acc: corr.length / Math.max(sub.length, 1),
+        meanRT: rts.length ? Math.round(rts.reduce(function(a,b){ return a + b; }, 0) / rts.length) : null,
+        n: sub.length,
+        nCorrect: corr.length
+      };
+    });
+  });
+
+  var planeReg = linReg(data.filter(function(d){ return d.correct && d.rotType === 'plane'; }));
+  var depthReg = linReg(data.filter(function(d){ return d.correct && d.rotType === 'depth'; }));
+  var overallReg = linReg(data.filter(function(d){ return d.correct; }));
+  var overallAcc = data.filter(function(d){ return d.correct; }).length / Math.max(data.length, 1);
+  var planeAcc = data.filter(function(d){ return d.rotType === 'plane' && d.correct; }).length / Math.max(data.filter(function(d){ return d.rotType === 'plane'; }).length, 1);
+  var depthAcc = data.filter(function(d){ return d.rotType === 'depth' && d.correct; }).length / Math.max(data.filter(function(d){ return d.rotType === 'depth'; }).length, 1);
+
+  var groupTag = '<span class="tag ' + group + '">' + GROUP_INFO[group].name.replace(/[🔵🟣🟪]/g,'').trim() + '</span>';
+  var gn = data.filter(function(d){ return d.rotType === 'plane'; }).length;
+  var gn2 = data.filter(function(d){ return d.rotType === 'depth'; }).length;
+  var giHtml = '<div class="reg-item">' + groupTag + ' <strong>被试组别</strong> — ' + data.length + '试次' + (isMixed ? '（平面' + gn + '·深度' + gn2 + '）' : '') + '</div>';
+  giHtml += '<div class="reg-item"><span class="tag">实验开始</span>' + state.startTime + '</div>';
+  giHtml += '<div class="reg-item"><span class="tag">CSV字段</span>subject_group=' + group + '，rot_type标识具体旋转类型</div>';
+  $('group-info-content').innerHTML = giHtml;
+
+  var cards = [
+    {val: (overallAcc * 100).toFixed(1) + '%', lbl:'总准确率', color:'var(--accent2)'},
+  ];
+  if(isMixed){
+    cards.push({val: planeReg.slope > 0 ? planeReg.slope.toFixed(2) + 'ms/°' : 'N/A', lbl:'平面斜率', color:'var(--blue)'});
+    cards.push({val: depthReg.slope > 0 ? depthReg.slope.toFixed(2) + 'ms/°' : 'N/A', lbl:'深度斜率', color:'var(--highlight)'});
+    cards.push({val: depthReg.slope > planeReg.slope ? '+' + ((depthReg.slope - planeReg.slope) / Math.max(planeReg.slope, 0.01) * 100).toFixed(0) + '%' : '-', lbl:'深度斜率增幅', color:'var(--purple)'});
+  } else {
+    cards.push({val: overallReg.slope > 0 ? overallReg.slope.toFixed(2) + 'ms/°' : 'N/A', lbl:'旋转斜率', color: group === 'plane' ? 'var(--blue)' : 'var(--highlight)'});
+    cards.push({val: overallReg.r2.toFixed(3), lbl:'R²拟合度', color:'var(--yellow)'});
+  }
+  $('stats-row').innerHTML = cards.map(function(s){
+    return '<div class="stat-card"><div class="val" style="color:' + s.color + '">' + s.val + '</div><div class="lbl">' + s.lbl + '</div></div>';
+  }).join('');
+
+  var regHtml = '';
+  if(isMixed){
+    regHtml += '<div class="reg-item"><span class="tag">平面旋转</span>RT=' + planeReg.intercept.toFixed(1) + '+' + planeReg.slope.toFixed(2) + '×angle，R²=' + planeReg.r2.toFixed(3) + '，准确率' + (planeAcc * 100).toFixed(1) + '%</div>';
+    regHtml += '<div class="reg-item"><span class="tag">深度旋转</span>RT=' + depthReg.intercept.toFixed(1) + '+' + depthReg.slope.toFixed(2) + '×angle，R²=' + depthReg.r2.toFixed(3) + '，准确率' + (depthAcc * 100).toFixed(1) + '%</div>';
+    if(depthReg.slope > planeReg.slope){
+      regHtml += '<div class="reg-item"><span class="tag">核心发现</span>✅ 深度斜率>平面斜率，差' + (depthReg.slope - planeReg.slope).toFixed(2) + 'ms/°，证实三维旋转比二维更"贵"。</div>';
+    }
+  } else {
+    regHtml += '<div class="reg-item"><span class="tag">' + (group === 'plane' ? '平面' : '深度') + '旋转</span>RT=' + overallReg.intercept.toFixed(1) + '+' + overallReg.slope.toFixed(2) + '×angle，R²=' + overallReg.r2.toFixed(3) + '</div>';
+    if(overallReg.slope > 1.0){
+      regHtml += '<div class="reg-item"><span class="tag">理论验证</span>✅ 证实Shepard心理旋转效应（' + overallReg.slope.toFixed(2) + 'ms/°）</div>';
+    }
+  }
+  $('reg-content').innerHTML = regHtml;
+
+  if(isMixed){
+    $('depth-compare-box').style.display = 'block';
+    var slopeDiff = (depthReg.slope - planeReg.slope).toFixed(2);
+    var dh = '<div class="reg-item"><span class="tag">斜率对比</span>深度比平面高<strong>' + slopeDiff + 'ms/°</strong></div>';
+    if(depthReg.slope > planeReg.slope * 1.3){
+      dh += '<div class="reg-item"><span class="tag">理论解读</span>斜率差异显著，证实意象的类比性质。</div>';
+    }
+    $('depth-content').innerHTML = dh;
+  } else {
+    $('depth-compare-box').style.display = 'none';
+  }
+
+  $('result-subtitle').textContent = '组别：' + GROUP_INFO[group].name.replace(/[🔵🟣🟪]/g,'').trim() + ' · ' + data.length + '试次';
+  drawResultChart(stats, planeReg, depthReg, isMixed, group);
+  showScreen('result');
+}
+
+/* ====================================================
+   结果图表
+==================================================== */
+function drawResultChart(stats, planeReg, depthReg, isMixed, group){
+  var canvas = $('chart-canvas');
+  var dpr = window.devicePixelRatio || 1;
+  var W = canvas.parentElement.clientWidth;
+  var H = 340;
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  canvas.style.width = W + 'px';
+  canvas.style.height = H + 'px';
+  var ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#0a0a0f';
+  ctx.fillRect(0, 0, W, H);
+
+  var padL = 60, padR = 20, padT = 40, padB = 56;
+  var chartW = W - padL - padR, chartH = H - padT - padB;
+  ctx.strokeStyle = '#1e1e30';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(padL, padT);
+  ctx.lineTo(padL, padT + chartH);
+  ctx.lineTo(padL + chartW, padT + chartH);
+  ctx.stroke();
+
+  var xMin = 0, xMax = 180;
+  var rts = CFG.ANGLES.flatMap(function(ang){
+    return [stats['plane_' + ang], stats['depth_' + ang]]
+      .filter(function(s){ return s && s.meanRT; })
+      .map(function(s){ return s.meanRT; });
+  });
+  var yMax = rts.length ? Math.ceil((Math.max.apply(null, rts) + 300) / 100) * 100 : 3000;
+  var toX = function(x){ return padL + ((x - xMin) / (xMax - xMin)) * chartW; };
+  var toY = function(y){ return padT + chartH - (y / yMax) * chartH; };
+
+  ctx.fillStyle = '#64748b';
+  ctx.font = '11px Segoe UI';
+  ctx.textAlign = 'right';
+  var yStep = Math.ceil(yMax / 5 / 100) * 100;
+  for(var y = 0; y <= yMax; y += yStep){
+    var yy = toY(y);
+    ctx.fillText(y + 'ms', padL - 6, yy + 4);
+    if(y > 0){
+      ctx.strokeStyle = '#14142a';
+      ctx.beginPath();
+      ctx.moveTo(padL, yy);
+      ctx.lineTo(padL + chartW, yy);
+      ctx.stroke();
+    }
+  }
+  ctx.textAlign = 'center';
+  CFG.ANGLES.forEach(function(a){
+    ctx.fillText(a + '°', toX(a), padT + chartH + 18);
+    ctx.strokeStyle = '#14142a';
+    ctx.beginPath();
+    ctx.moveTo(toX(a), padT);
+    ctx.lineTo(toX(a), padT + chartH);
+    ctx.stroke();
+  });
+  ctx.fillStyle = '#8b949e';
+  ctx.font = '12px Segoe UI';
+  ctx.textAlign = 'center';
+  ctx.fillText(isMixed ? 'RT~angle — 平面 vs 深度旋转对比' : 'RT~angle — ' + (group === 'plane' ? '平面' : '深度') + '旋转组', W / 2, 20);
+
+  function drawRegLine(reg, color, dash){
+    var p0 = {x: toX(0), y: toY(reg.intercept)};
+    var p1 = {x: toX(180), y: toY(reg.intercept + reg.slope * 180)};
+    ctx.beginPath();
+    ctx.moveTo(p0.x, p0.y);
+    ctx.lineTo(p1.x, p1.y);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash(dash || []);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  if(isMixed){
+    drawRegLine(planeReg, '#38bdf8', [6, 4]);
+    drawRegLine(depthReg, '#f472b8', [6, 4]);
+  } else {
+    var reg = group === 'plane' ? planeReg : depthReg;
+    drawRegLine(reg, group === 'plane' ? '#38bdf8' : '#f472b8', [6, 4]);
+  }
+
+  function drawPoints(rt, color){
+    CFG.ANGLES.forEach(function(ang){
+      var s = stats[rt + '_' + ang];
+      if(!s || !s.meanRT) return;
+      var px = toX(s.angle);
+      var py = toY(s.meanRT);
+      ctx.beginPath();
+      ctx.arc(px, py, 8, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.globalAlpha = 0.85;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = 'bold 10px Segoe UI';
+      ctx.textAlign = 'center';
+      ctx.fillText(s.meanRT + 'ms', px, py - 15);
+    });
+  }
+
+  if(isMixed){
+    drawPoints('plane', '#38bdf8');
+    drawPoints('depth', '#f472b8');
+  } else {
+    drawPoints(group === 'plane' ? 'plane' : 'depth', group === 'plane' ? '#38bdf8' : '#f472b8');
+  }
+
+  var lgX = padL + 10, lgY = padT + 8;
+  ctx.beginPath();
+  ctx.arc(lgX + 5, lgY + 5, 5, 0, Math.PI * 2);
+  ctx.fillStyle = isMixed ? '#38bdf8' : (group === 'plane' ? '#38bdf8' : '#f472b8');
+  ctx.fill();
+  ctx.fillStyle = '#e2e8f0';
+  ctx.font = '11px Segoe UI';
+  ctx.textAlign = 'left';
+  ctx.fillText(isMixed ? '平面旋转' : (group === 'plane' ? '平面旋转组' : '深度旋转组'), lgX + 16, lgY + 9);
+  if(isMixed){
+    ctx.beginPath();
+    ctx.arc(lgX + 105, lgY + 5, 5, 0, Math.PI * 2);
+    ctx.fillStyle = '#f472b8';
+    ctx.fill();
+    ctx.fillText('深度旋转', lgX + 116, lgY + 9);
+  }
+}
+
+/* ====================================================
+   介绍页演示图形
+==================================================== */
+function drawDemos(){
+  try {
+    drawArm('c-demo-1', 0,   0,  false, 'plane');
+    drawArm('c-demo-2', -15, 0,  false, 'depth');
+    drawArm('c-demo-3', 0,   60, false, 'plane');
+    drawArm('c-demo-4', -15, 60, false, 'depth');
+  } catch(e) {
+    console.error('drawDemos error:', e);
+  }
+}
+
+/* ====================================================
+   事件绑定
+==================================================== */
+$('btn-same').addEventListener('click', function(){ handleResponse(true); });
+$('btn-diff').addEventListener('click', function(){ handleResponse(false); });
+document.addEventListener('keydown', function(e){
+  if(!state.canRespond || state.responded) return;
+  if(e.key.toLowerCase() === 'f') handleResponse(true);
+  if(e.key.toLowerCase() === 'j') handleResponse(false);
+});
+
+$('btn-download').addEventListener('click', function(){
+  var header = 'trial,angle_deg,condition,rot_type,subject_group,response_same,correct,rt_ms,start_time';
+  var rows = state.allData.map(function(d){
+    return [d.trial, d.angle, d.condition, d.rotType, d.subjectGroup, d.isSame ? 1 : 0, d.correct ? 1 : 0, d.rt, d.startTime].join(',');
+  });
+  var csv = ['\uFEFF' + header].concat(rows).join('\n');
+  var blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = 'mental_rotation_' + state.subjectGroup + '_data.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+});
+
+$('btn-restart').addEventListener('click', function(){
+  clearTimers();
+  state.allData = [];
+  state.practiceData = [];
+  state.trials = [];
+  state.subjectGroup = null;
+  state.startTime = null;
+  showScreen('intro');
+  setTimeout(drawDemos, 50);
+});
+
+$('btn-start').addEventListener('click', startExperiment);
+$('btn-confirm-group').addEventListener('click', confirmGroup);
+
+/* 页面加载时绘制介绍页示例 */
+window.addEventListener('load', function(){
+  setTimeout(drawDemos, 100);
+});
+</script>
+</body>
+</html>
